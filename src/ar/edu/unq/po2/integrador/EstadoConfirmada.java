@@ -47,6 +47,15 @@ public class EstadoConfirmada implements EstadoReserva{
 		reserva.setEstadoActual(new EstadoCancelada());
 	}
 
+	@Override
+	public void notificar(ObservadorReserva obs, Reserva reserva) {
+		obs.reservaConfirmada(reserva);
+	}
+
+	
+
+	
+
 
 
 

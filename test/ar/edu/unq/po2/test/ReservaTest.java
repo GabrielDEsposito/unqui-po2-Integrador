@@ -87,24 +87,22 @@ public class ReservaTest {
     
     @Test
     void unObservadorEsNotificadoCuandoCambiaElEstado() {
-        reserva.agregarObservador(observadorMail);
-        EstadoReserva estadoAnterior = reserva.getEstadoActual();
+    	reserva.agregarObservador(observadorMail);
 
-        reserva.setEstadoActual(estadoMock);
+    	reserva.setEstadoActual(estadoMock);
 
-        verify(observadorMail).actualizar(reserva, estadoAnterior, estadoMock);
+    	verify(estadoMock).notificar(observadorMail, reserva);
     }
 
     @Test
     void todosLosObservadoresSonNotificadosCuandoCambiaElEstado() {
-        reserva.agregarObservador(observadorMail);
-        reserva.agregarObservador(observadorPush);
-        EstadoReserva estadoAnterior = reserva.getEstadoActual();
+    	reserva.agregarObservador(observadorMail);
+    	reserva.agregarObservador(observadorPush);
 
-        reserva.setEstadoActual(estadoMock);
+    	reserva.setEstadoActual(estadoMock);
 
-        verify(observadorMail).actualizar(reserva, estadoAnterior, estadoMock);
-        verify(observadorPush).actualizar(reserva, estadoAnterior, estadoMock);
+    	verify(estadoMock).notificar(observadorMail, reserva);
+    	verify(estadoMock).notificar(observadorPush, reserva);
     }
 
     @Test

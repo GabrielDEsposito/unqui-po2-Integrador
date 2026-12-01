@@ -1,7 +1,9 @@
 package ar.edu.unq.po2.test;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -165,5 +167,23 @@ public class PaqueteTuristicoTest {
 		verify(nocheDeHotelCentral).liberarCupo(2);
 		verify(excursionGuiadaMuseo).liberarCupo(2);
 		verify(trasladoAeropuertoHotel).liberarCupo(2);
+	}
+	
+	@Test
+	void unDescuentoNegativoLanzaExcepcion() {
+		assertThrows(IllegalArgumentException.class,
+				() -> new PaqueteTuristico("Paquete", "Descripcion", -1));
+	}
+
+	@Test
+	void unDescuentoMayorACienLanzaExcepcion() {
+		assertThrows(IllegalArgumentException.class,
+				() -> new PaqueteTuristico("Paquete", "Descripcion", 100.5));
+	}
+
+	@Test
+	void losDescuentosLimiteCeroYCienSonValidos() {
+		assertDoesNotThrow(() -> new PaqueteTuristico("Paquete", "Descripcion", 0));
+		assertDoesNotThrow(() -> new PaqueteTuristico("Paquete", "Descripcion", 100));
 	}
 }

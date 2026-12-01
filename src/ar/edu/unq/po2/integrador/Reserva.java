@@ -45,10 +45,15 @@ public class Reserva implements Visitable {
 	}
 	
 	public void setEstadoActual(EstadoReserva nuevo) {
-		EstadoReserva anterior = this.estadoActual;
 		this.estadoActual = nuevo;
-		this.notificarObservadores(anterior, nuevo);
+		this.notificarObservadores();
 	}
+	
+	//public void setEstadoActual(EstadoReserva nuevo) {
+		//EstadoReserva anterior = this.estadoActual;
+		//this.estadoActual = nuevo;
+		//this.notificarObservadores(anterior, nuevo);
+	//}
 	
 	public void agregarServicio(ItemCatalogo item) {
 		items.add(item); //estadoActual.agregarServicio(this, item);
@@ -65,11 +70,18 @@ public class Reserva implements Visitable {
 		observadores.remove(observador);
 	}
 	
-	private void notificarObservadores(EstadoReserva anterior, EstadoReserva nuevo) {
-		for(ObservadorReserva obs: observadores) {
-			obs.actualizar(this, anterior, nuevo);
+	private void notificarObservadores() {
+		for (ObservadorReserva obs : observadores) {
+			estadoActual.notificar(obs, this);
 		}
 	}
+	
+	
+	//private void notificarObservadores(EstadoReserva anterior, EstadoReserva nuevo) {
+		//for(ObservadorReserva obs: observadores) {
+			//obs.actualizar(this, anterior, nuevo);
+		//}
+	//}
 	
 	public void reservarCupos() {
 		for (ItemCatalogo item : items) {
