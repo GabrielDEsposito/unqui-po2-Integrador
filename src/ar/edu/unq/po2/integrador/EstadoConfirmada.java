@@ -48,9 +48,8 @@ public class EstadoConfirmada implements EstadoReserva{
 	}
 
 	@Override
-	public void notificar(ObservadorReserva obs, Reserva reserva, EstadoReserva anterior, EstadoReserva nuevo) {
-		obs.actualizar(reserva, anterior, nuevo);
-		
+	public void notificar(ObservadorReserva obs, Reserva reserva) {
+		obs.reservaConfirmada(reserva);
 	}
 
 	

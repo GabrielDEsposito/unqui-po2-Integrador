@@ -3,7 +3,6 @@ package ar.edu.unq.po2.test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -12,10 +11,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ar.edu.unq.po2.integrador.EstadoReserva;
 import ar.edu.unq.po2.integrador.Fidelizacion;
 import ar.edu.unq.po2.integrador.Reserva;
-import ar.edu.unq.po2.integrador.TipoEstado;
 
 public class FidelizacionTest {
 
@@ -33,27 +30,21 @@ public class FidelizacionTest {
 		System.setOut(original);
 	}
 
-	private EstadoReserva estado(TipoEstado tipo) {
-		EstadoReserva e = mock(EstadoReserva.class);
-		when(e.tipo()).thenReturn(tipo);
-		return e;
-	}
-
 	@Test
 	void alCancelarEnviaElCuponDel5Porciento() {
-		new Fidelizacion().actualizar(mock(Reserva.class), estado(TipoEstado.EN_CHECKIN), estado(TipoEstado.CANCELADA));
+		new Fidelizacion().reservaCancelada(mock(Reserva.class));
 
 		assertTrue(salida.toString().contains("5%"));
 	}
 
 	@Test
-	void conCualquierOtroEstadoNoEnviaNada() {
-		Fidelizacion f = new Fidelizacion();
-		for (TipoEstado t : TipoEstado.values()) {
-			if (t != TipoEstado.CANCELADA) {
-				f.actualizar(mock(Reserva.class), estado(TipoEstado.SOLICITUD_PENDIENTE), estado(t));
-			}
-		}
+	void conCualquierOtroEventoNoEnviaNada() {
+		Fidelizacion fidelizacion = new Fidelizacion();
+		Reserva reserva = mock(Reserva.class);
+
+		fidelizacion.reservaConfirmada(reserva);
+		fidelizacion.reservaEnCurso(reserva);
+		fidelizacion.reservaFinalizada(reserva);
 
 		assertEquals("", salida.toString());
 	}

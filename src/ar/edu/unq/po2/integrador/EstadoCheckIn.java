@@ -50,8 +50,5 @@ public class EstadoCheckIn implements EstadoReserva{
 	}
 
 	@Override
-	public void notificar(ObservadorReserva obs, Reserva reserva, EstadoReserva anterior, EstadoReserva nuevo) {
-
-		
-	}
+	public void notificar(ObservadorReserva obs, Reserva reserva) {}
 }

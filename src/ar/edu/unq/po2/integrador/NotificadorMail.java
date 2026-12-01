@@ -10,9 +10,21 @@ public class NotificadorMail implements ObservadorReserva{
 	}
 	
 	@Override
-	public void actualizar(Reserva reserva, EstadoReserva anterior, EstadoReserva nuevo) {
-		//if (estadosQueNotifican.contains(nuevo.tipo())) {
-			mailSender.enviarMail(reserva.getCliente().getEmail(), "Tu reserva cambió de estado", "El nuevo estado de tu reserva es: " + nuevo.tipo(), null);
-		//}
+	public void reservaConfirmada(Reserva reserva) {
+		this.enviar(reserva, TipoEstado.CONFIRMADA);
+	}
+
+	@Override
+	public void reservaEnCurso(Reserva reserva) {
+		this.enviar(reserva, TipoEstado.EN_CURSO);
+	}
+
+	@Override
+	public void reservaFinalizada(Reserva reserva) {
+		this.enviar(reserva, TipoEstado.FINALIZADA);
+	}
+	
+	private void enviar(Reserva reserva, TipoEstado estado) {
+		mailSender.enviarMail(reserva.getCliente().getEmail(),"Tu reserva cambió de estado", "El nuevo estado de tu reserva es: " + estado, null);
 	}
 }
