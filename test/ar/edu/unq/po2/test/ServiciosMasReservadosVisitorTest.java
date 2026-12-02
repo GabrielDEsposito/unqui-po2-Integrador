@@ -12,6 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ar.edu.unq.po2.integrador.Cupo;
 import ar.edu.unq.po2.integrador.FilaServicioReservado;
 import ar.edu.unq.po2.integrador.PaqueteTuristico;
 import ar.edu.unq.po2.integrador.ReporteServiciosMasReservados;
@@ -24,19 +25,22 @@ class ServiciosMasReservadosVisitorTest {
     private static final String DESDE = "2026-01-01";
     private static final String HASTA = "2026-12-31";
 
+    private Cupo periodo;
     private ServiciosMasReservadosVisitor visitor;
 
     @BeforeEach
     void setUp() {
-        visitor = new ServiciosMasReservadosVisitor(DESDE, HASTA);
+        periodo = new Cupo(0, DESDE, HASTA);
+        visitor = new ServiciosMasReservadosVisitor(periodo);
     }
 
-    // Crea un servicio mock que, al ser aceptado, se visita a sí mismo en el visitor
+    // Crea un servicio mock con nombre y precio final
     private ServicioIndividual crearServicio(String nombre, double precioFinal) {
         ServicioIndividual servicio = mock(ServicioIndividual.class);
         when(servicio.getNombre()).thenReturn(nombre);
         when(servicio.getPrecioFinal()).thenReturn(precioFinal);
-        return servicio;    }
+        return servicio;
+    }
 
     @Test
     void sinVisitasElReporteNoTieneFilas() {
@@ -118,7 +122,7 @@ class ServiciosMasReservadosVisitorTest {
         ServicioIndividual hotel = crearServicio("Hotel Sol", 1000.0);
         ServicioIndividual excursion = crearServicio("Excursion Glaciar", 300.0);
         Reserva reserva = mock(Reserva.class);
-        when(reserva.estaEnPeriodo(DESDE, HASTA)).thenReturn(true);
+        when(reserva.estaEnPeriodo(periodo)).thenReturn(true);
         when(reserva.getItems()).thenReturn(List.of(hotel, excursion));
 
         visitor.visitarReserva(reserva);
@@ -131,13 +135,11 @@ class ServiciosMasReservadosVisitorTest {
     void visitarReservaFueraDePeriodoNoRegistraNada() {
         ServicioIndividual hotel = crearServicio("Hotel Sol", 1000.0);
         Reserva reserva = mock(Reserva.class);
-        when(reserva.estaEnPeriodo(DESDE, HASTA)).thenReturn(false);
+        when(reserva.estaEnPeriodo(periodo)).thenReturn(false);
         when(reserva.getItems()).thenReturn(List.of(hotel));
 
         visitor.visitarReserva(reserva);
 
         assertTrue(visitor.getReporte().getFilas().isEmpty());
     }
-
-    
 }

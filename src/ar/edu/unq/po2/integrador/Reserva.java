@@ -171,10 +171,14 @@ public class Reserva implements Visitable {
 		visitor.visitarReserva(this); 
 	}
 
-	public String getFecha() { return fecha; }
-	public void setFecha(String fecha) { this.fecha = fecha; }
+	public String getFecha() { 
+		return fecha; 
+	}
+	public void setFecha(String fecha) { 
+		this.fecha = fecha; 
+	}
 
-	public boolean estaEnPeriodo(String desde, String hasta) {
-    return fecha != null && fecha.compareTo(desde) >= 0 && fecha.compareTo(hasta) <= 0;
+	public boolean estaEnPeriodo(Cupo periodo) {
+	return fecha != null && periodo.incluye(fecha);
 	}
 }
