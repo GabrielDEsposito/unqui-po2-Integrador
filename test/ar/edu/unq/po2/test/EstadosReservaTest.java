@@ -1,5 +1,7 @@
 package ar.edu.unq.po2.test;
 
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.isA;
@@ -36,8 +38,8 @@ public class EstadosReservaTest {
 		EstadoReserva e = new EstadoSolicitudPendiente();
 		e.agregarServicio(reserva, item);
 		e.quitarServicio(reserva, item);
-		verify(reserva).agregarServicio(item);
-		verify(reserva).quitarServicio(item);
+		verify(reserva).incorporarServicio(item);
+		verify(reserva).retirarServicio(item);
 	}
 
 	@Test
@@ -181,4 +183,21 @@ public class EstadosReservaTest {
 		assertEquals(6, TipoEstado.values().length);
 		assertEquals("x", new OperacionInvalidaException("x").getMessage());
 	}
+
+	@Test
+	void cadaEstadoDeclaraSusConsecuencias() {
+		assertTrue(new EstadoConfirmada().requiereNotificacionEmail());
+		assertTrue(new EstadoEnCurso().requiereNotificacionEmail());
+		assertTrue(new EstadoFinalizada().requiereNotificacionEmail());
+		assertTrue(new EstadoFinalizada().requiereComprobante());
+		assertTrue(new EstadoCancelada().requiereFidelizacion());
+
+		assertFalse(new EstadoSolicitudPendiente().requiereNotificacionEmail());
+		assertFalse(new EstadoCheckIn().requiereNotificacionEmail());
+		assertFalse(new EstadoCancelada().requiereNotificacionEmail());
+		assertFalse(new EstadoConfirmada().requiereComprobante());
+		assertFalse(new EstadoFinalizada().requiereFidelizacion());
+	}
+
 }
+

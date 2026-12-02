@@ -59,5 +59,5 @@ public class Cupo {
 	return fecha != null
 		&& (desde == null || fecha.compareTo(desde) >= 0)
 		&& (hasta == null || fecha.compareTo(hasta) <= 0);
-}
+	}
 }

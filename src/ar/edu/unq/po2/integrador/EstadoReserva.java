@@ -2,7 +2,11 @@ package ar.edu.unq.po2.integrador;
 
 public interface EstadoReserva {
 	TipoEstado tipo();
-	void notificar(ObservadorReserva obs, Reserva reserva);
+	
+	default boolean requiereNotificacionEmail() { return false; }
+	default boolean requiereComprobante()           { return false; }
+	default boolean requiereFidelizacion()      { return false; }
+
 	void agregarServicio(Reserva reserva, ItemCatalogo item);
 	void quitarServicio(Reserva reserva, ItemCatalogo item);
 	void confirmar(Reserva reserva);

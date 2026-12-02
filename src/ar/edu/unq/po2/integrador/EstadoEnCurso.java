@@ -7,6 +7,10 @@ public class EstadoEnCurso implements EstadoReserva{
 		return TipoEstado.EN_CURSO;
 	}
 	
+	@Override public boolean requiereNotificacionEmail() {
+		return true;
+	}
+	
 	@Override
 	public void agregarServicio(Reserva reserva, ItemCatalogo item) {
 		 throw new OperacionInvalidaException("el viaje/servicio esta en ejecucion.");
@@ -47,9 +51,5 @@ public class EstadoEnCurso implements EstadoReserva{
 		 reserva.reembolsarServicios();
 		 reserva.setEstadoActual(new EstadoCancelada());
 	}
-
-	@Override
-	public void notificar(ObservadorReserva obs, Reserva reserva) {
-		obs.reservaEnCurso(reserva);
-	}
+	
 }

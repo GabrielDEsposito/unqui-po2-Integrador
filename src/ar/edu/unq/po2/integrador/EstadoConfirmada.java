@@ -7,6 +7,10 @@ public class EstadoConfirmada implements EstadoReserva{
 		return TipoEstado.CONFIRMADA;
 	}
 	
+	@Override public boolean requiereNotificacionEmail() {
+		return true;
+	}
+	
 	@Override
 	public void agregarServicio(Reserva reserva, ItemCatalogo item) {
 		throw new OperacionInvalidaException("esta opcion no esta disponible");
@@ -45,11 +49,6 @@ public class EstadoConfirmada implements EstadoReserva{
 	public void cancelar(Reserva reserva) {
 		reserva.liberarCupos();
 		reserva.setEstadoActual(new EstadoCancelada());
-	}
-
-	@Override
-	public void notificar(ObservadorReserva obs, Reserva reserva) {
-		obs.reservaConfirmada(reserva);
 	}
 
 	

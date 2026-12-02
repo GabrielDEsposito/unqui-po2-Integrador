@@ -7,6 +7,14 @@ public class EstadoFinalizada implements EstadoReserva{
 		return TipoEstado.FINALIZADA;
 	}
 	
+	@Override public boolean requiereNotificacionEmail() {
+		return true;
+	}
+	
+	@Override public boolean requiereComprobante() {
+		return true;
+	}
+	
 	@Override
 	public void agregarServicio(Reserva reserva, ItemCatalogo item) {
 		throw new OperacionInvalidaException(" se completó la estadía/viaje");
@@ -47,11 +55,6 @@ public class EstadoFinalizada implements EstadoReserva{
 	public void cancelar(Reserva reserva) {
 		throw new OperacionInvalidaException(" se completó la estadía/viaje");
 		
-	}
-
-	@Override
-	public void notificar(ObservadorReserva obs, Reserva reserva) {
-		obs.reservaFinalizada(reserva);
 	}
 
 }

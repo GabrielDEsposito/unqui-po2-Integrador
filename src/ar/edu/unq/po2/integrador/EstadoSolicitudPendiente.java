@@ -9,14 +9,12 @@ public class EstadoSolicitudPendiente implements EstadoReserva {
 	
 	@Override
 	public void agregarServicio(Reserva reserva, ItemCatalogo item) {
-		reserva.agregarServicio(item);
-		
+		reserva.incorporarServicio(item);
 	}
 
 	@Override
 	public void quitarServicio(Reserva reserva, ItemCatalogo item) {
-		reserva.quitarServicio(item);
-		
+		reserva.retirarServicio(item);
 	}
 
 	@Override
@@ -48,8 +46,5 @@ public class EstadoSolicitudPendiente implements EstadoReserva {
 		 reserva.setEstadoActual(new EstadoCancelada());
 		
 	}
-
-	@Override
-	public void notificar(ObservadorReserva obs, Reserva reserva) {}
 
 }

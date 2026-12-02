@@ -1,11 +1,15 @@
 package ar.edu.unq.po2.test;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -13,254 +17,315 @@ import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ar.edu.unq.po2.integrador.Cupo;
-import ar.edu.unq.po2.integrador.CupoInsuficienteException;
-import ar.edu.unq.po2.integrador.EstadoCancelada;
-import ar.edu.unq.po2.integrador.EstadoConfirmada;
-import ar.edu.unq.po2.integrador.EstadoReserva;
-import ar.edu.unq.po2.integrador.EstadoTraslado;
-import ar.edu.unq.po2.integrador.ItemCatalogo;
-import ar.edu.unq.po2.integrador.MetodoPago;
-import ar.edu.unq.po2.integrador.ObservadorReserva;
-import ar.edu.unq.po2.integrador.ReporteVisitor;
-import ar.edu.unq.po2.integrador.Reserva;
-import ar.edu.unq.po2.integrador.Voucher;
-import ar.edu.unq.po2.integrador.Cliente;
+import ar.edu.unq.po2.integrador.*;
 
 public class ReservaTest {
-	
+
 	private Cliente cliente;
 	private Reserva reserva;
-	private Cupo cupo;
-	private EstadoCancelada reservaCancelada;
-    private ItemCatalogo ExcursiónGuiadaMuseo;
-    private EstadoConfirmada estadoConfirmada;
-    private EstadoTraslado trasladoExpress;
-    private EstadoReserva estadoMock; 
-    private ObservadorReserva observadorMail;   // mock(ObservadorReserva.class)
-    private ObservadorReserva observadorPush;   // mock(ObservadorReserva.class)
-    
-    @BeforeEach
-    void setUp() {
-    	cliente = new Cliente("Juan", "juan123@gmail.com");
-    	reserva = new Reserva(cliente);
-    	cupo = new Cupo(6);
-    	cupo.setReservados(4);
-    	
-    	estadoMock = mock(EstadoReserva.class);
-    	observadorMail = mock(ObservadorReserva.class);
-    	observadorPush = mock(ObservadorReserva.class);
-    	
-    	ExcursiónGuiadaMuseo =  mock(ItemCatalogo.class);
-        
-    	trasladoExpress = mock(EstadoTraslado.class);
-        
-    }
+	private ItemCatalogo excursionGuiadaMuseo;
+	private EstadoTraslado trasladoExpress;
+	private ObservadorReserva observadorMail;
+	private ObservadorReserva observadorPush;
 
-    @Test
-    void testAgregarServicio() {
-    	reserva.agregarServicio(ExcursiónGuiadaMuseo);
-    	
-    	assertEquals(ExcursiónGuiadaMuseo, reserva.getItems().get(0));
-    }
-    
-    @Test
-    void testQuitarServicio() {
-    	reserva.agregarServicio(ExcursiónGuiadaMuseo);
-    	reserva.quitarServicio(ExcursiónGuiadaMuseo);
-    	
-    	assertEquals(0, reserva.getItems().size());
-    }
-    
-    
-    
-    
-    @Test
-    void testElclienteConfirmaReservaYseRestaCupo() {
-       	 	when(ExcursiónGuiadaMuseo.tieneCupoDisponible()).thenReturn(true);
-    	    reserva.agregarServicio(ExcursiónGuiadaMuseo);
+	@BeforeEach
+	void setUp() {
+		cliente = new Cliente("Juan", "juan123@gmail.com");
+		reserva = new Reserva(cliente);
 
-    	    reserva.confirmar();
+		excursionGuiadaMuseo = mock(ItemCatalogo.class);
+		when(excursionGuiadaMuseo.tieneCupoDisponible()).thenReturn(true);
+		when(excursionGuiadaMuseo.getPrecioFinal()).thenReturn(5000.0);
+		when(excursionGuiadaMuseo.getNombre()).thenReturn("Excursión Museo");
 
-    	    verify(ExcursiónGuiadaMuseo).reservarCupo(1);
-    }
-    
-    @Test
-    void unObservadorEsNotificadoCuandoCambiaElEstado() {
-    	reserva.agregarObservador(observadorMail);
+		trasladoExpress = mock(EstadoTraslado.class);
+		when(trasladoExpress.calcularCostoTraslado(reserva)).thenReturn(5000.0);
 
-    	reserva.setEstadoActual(estadoMock);
+		observadorMail = mock(ObservadorReserva.class);
+		observadorPush = mock(ObservadorReserva.class);
+	}
 
-    	verify(estadoMock).notificar(observadorMail, reserva);
-    }
+	// ---------- datos básicos ----------
+	@Test
+	void arrancaPendienteYSinVouchers() {
+		assertEquals(TipoEstado.SOLICITUD_PENDIENTE, reserva.getEstadoActual().tipo());
+		assertTrue(reserva.getVouchers().isEmpty());
+	}
 
-    @Test
-    void todosLosObservadoresSonNotificadosCuandoCambiaElEstado() {
-    	reserva.agregarObservador(observadorMail);
-    	reserva.agregarObservador(observadorPush);
+	@Test
+	void getClienteDevuelveElClienteDeLaReserva() {
+		assertSame(cliente, reserva.getCliente());
+	}
 
-    	reserva.setEstadoActual(estadoMock);
+	@Test
+	void setMetodoPagoGuardaElMetodoDePago() {
+		MetodoPago metodo = mock(MetodoPago.class);
+		reserva.setMetodoPago(metodo);
+		assertSame(metodo, reserva.getMetodoPago());
+	}
 
-    	verify(estadoMock).notificar(observadorMail, reserva);
-    	verify(estadoMock).notificar(observadorPush, reserva);
-    }
+	@Test
+	void guardaLaEstrategiaDeTraslado() {
+		reserva.setEstrategiaDeTraslado(trasladoExpress);
+		assertSame(trasladoExpress, reserva.getEstrategiaDeTraslado());
+	}
 
-    @Test
-    void unObservadorQuitadoYaNoEsNotificado() {
-        reserva.agregarObservador(observadorMail);
-        reserva.quitarObservador(observadorMail);
+	@Test
+	void getItemsNoPermiteModificarLaLista() {
+		assertThrows(UnsupportedOperationException.class, () -> reserva.getItems().add(excursionGuiadaMuseo));
+	}
 
-        reserva.setEstadoActual(estadoMock);
+	// ---------- servicios ----------
+	@Test
+	void testAgregarServicio() {
+		reserva.agregarServicio(excursionGuiadaMuseo);
+		assertEquals(excursionGuiadaMuseo, reserva.getItems().get(0));
+	}
 
-        verifyNoInteractions(observadorMail);
-    }
-    
-    
-   
+	@Test
+	void testQuitarServicio() {
+		reserva.agregarServicio(excursionGuiadaMuseo);
+		reserva.quitarServicio(excursionGuiadaMuseo);
+		assertEquals(0, reserva.getItems().size());
+	}
 
-    @Test
-    void clienteCancelaYSeLiberaCupoYSeReembolsaDinero() {
-    	 reserva.setEstrategiaDeTraslado(trasladoExpress);
-    	    when(trasladoExpress.calcularCostoTraslado(reserva)).thenReturn(5000.0);
-    	    when(ExcursiónGuiadaMuseo.getPrecioFinal()).thenReturn(5000.0);
-    	 
-    	    reserva.agregarServicio(ExcursiónGuiadaMuseo);
+	@Test
+	void noSePuedenAgregarNiQuitarServiciosDespuesDeConfirmar() {
+		reserva.confirmar();
+		assertThrows(OperacionInvalidaException.class, () -> reserva.agregarServicio(excursionGuiadaMuseo));
+		assertThrows(OperacionInvalidaException.class, () -> reserva.quitarServicio(excursionGuiadaMuseo));
+	}
 
-    	    reserva.liberarCupos();
-    	    reserva.procesarReembolsoCompleto();
+	@Test
+	void costoServicioSumaLosPreciosFinales() {
+		ItemCatalogo otro = mock(ItemCatalogo.class);
+		when(otro.getPrecioFinal()).thenReturn(2500.0);
+		reserva.agregarServicio(excursionGuiadaMuseo);
+		reserva.agregarServicio(otro);
 
-    	    verify(ExcursiónGuiadaMuseo).liberarCupo(1);
-    	    Voucher voucherGenerado = reserva.getVouchers().get(0);
+		assertEquals(7500.0, reserva.costoServicio(), 0.001);
+	}
+	
+	// ---------- cupos ----------
+	@Test
+	void testElClienteConfirmaReservaYSeRestaCupo() {
+		reserva.agregarServicio(excursionGuiadaMuseo);
 
-    	    assertEquals(10000.0, voucherGenerado.getMonto(), 0.01);
-    	   
-    } //este test hace el reembolso completo servicios + traslado
-    
-    @Test
-    void testReembolsarServiciosGeneraVoucherSoloConElCostoDeLosServicios() {
-        when(ExcursiónGuiadaMuseo.getPrecioFinal()).thenReturn(5000.0);
-        reserva.agregarServicio(ExcursiónGuiadaMuseo);
+		reserva.confirmar();
 
-        reserva.reembolsarServicios();
+		verify(excursionGuiadaMuseo).reservarCupo(1);
+		assertEquals(TipoEstado.CONFIRMADA, reserva.getEstadoActual().tipo());
+	}
 
-        assertEquals(1, reserva.getVouchers().size());
-        assertEquals(5000.0, reserva.getVouchers().get(0).getMonto(), 0.01);
-    }//este test hace el reembolso solamente de servicios
-    
-    
-    @Test
-    void getClienteDevuelveElClienteDeLaReserva() {
-        Cliente cliente = mock(Cliente.class);
-        Reserva reserva = new Reserva(cliente);
+	@Test
+	void reservarCuposSinCupoLanzaExcepcionConElNombreYNoCambiaDeEstado() {
+		when(excursionGuiadaMuseo.tieneCupoDisponible()).thenReturn(false);
+		reserva.agregarServicio(excursionGuiadaMuseo);
 
-        assertSame(cliente, reserva.getCliente());
-    }
-    
-    @Test
-    void setMetodoPagoGuardaElMetodoDePago() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
-        MetodoPago metodo = mock(MetodoPago.class);
+		CupoInsuficienteException e = assertThrows(CupoInsuficienteException.class, reserva::confirmar);
 
-        reserva.setMetodoPago(metodo);
+		assertTrue(e.getMessage().contains("Excursión Museo"));
+		verify(excursionGuiadaMuseo, never()).reservarCupo(anyInt());
+		assertEquals(TipoEstado.SOLICITUD_PENDIENTE, reserva.getEstadoActual().tipo());
+	}
 
-        assertSame(metodo, reserva.getMetodoPago());
-    }
-    
-    @Test
-    void reservarCuposSinCupoLanzaCupoInsuficienteException() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
-        ItemCatalogo sinCupo = mock(ItemCatalogo.class);
-        when(sinCupo.tieneCupoDisponible()).thenReturn(false);
-        when(sinCupo.getNombre()).thenReturn("Hotel Sol");
-        reserva.agregarServicio(sinCupo);
+	// ---------- cancelaciones ----------
+	@Test
+	void cancelarDesdePendienteNoTocaLosCupos() {
+		reserva.agregarServicio(excursionGuiadaMuseo);
 
-        try {
-            reserva.reservarCupos();
-            fail("Debería haber lanzado CupoInsuficienteException");
-        } catch (CupoInsuficienteException e) {
-            assertTrue(e.getMessage().contains("Hotel Sol"));
-        }
-    }
-    
-    @Test
-    void registrarVoucherLoAgregaALosVouchersDeLaReserva() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
-        Voucher voucher = mock(Voucher.class);
+		reserva.cancelar();
 
-        reserva.registrarVoucher(voucher);
+		verify(excursionGuiadaMuseo, never()).liberarCupo(anyInt());
+		assertEquals(TipoEstado.CANCELADA, reserva.getEstadoActual().tipo());
+	}
 
-        assertEquals(1, reserva.getVouchers().size());
-        assertSame(voucher, reserva.getVouchers().get(0));
-    }
+	@Test
+	void cancelarDesdeConfirmadaLiberaElCupo() {
+		reserva.agregarServicio(excursionGuiadaMuseo);
+		reserva.confirmar();
 
-    @Test
-    void hacerCheckInDelegaEnElEstadoActual() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
-        EstadoReserva estado = mock(EstadoReserva.class);
-        reserva.setEstadoActual(estado);
+		reserva.cancelar();
 
-        reserva.hacerCheckIn();
+		verify(excursionGuiadaMuseo).liberarCupo(1);
+		assertEquals(TipoEstado.CANCELADA, reserva.getEstadoActual().tipo());
+	}
 
-        verify(estado).hacerCheckIn(reserva);
-    }
-    
-    @Test
-    void iniciarDelegaEnElEstadoActual() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
-        EstadoReserva estado = mock(EstadoReserva.class);
-        reserva.setEstadoActual(estado);
+	@Test
+	void clienteCancelaEnCheckInYSeLiberaCupoYSeReembolsaServiciosMasTraslado() {
+		reserva.setEstrategiaDeTraslado(trasladoExpress);
+		reserva.agregarServicio(excursionGuiadaMuseo);
+		reserva.confirmar();
+		reserva.hacerCheckIn();
 
-        reserva.iniciar();
+		reserva.cancelar();
 
-        verify(estado).iniciar(reserva);
-    }
+		verify(excursionGuiadaMuseo).liberarCupo(1);
+		assertEquals(1, reserva.getVouchers().size());
+		assertEquals(10000.0, reserva.getVouchers().get(0).getMonto(), 0.01);
+		assertEquals(TipoEstado.CANCELADA, reserva.getEstadoActual().tipo());
+	}
 
-    @Test
-    void finalizarDelegaEnElEstadoActual() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
-        EstadoReserva estado = mock(EstadoReserva.class);
-        reserva.setEstadoActual(estado);
+	@Test
+	void cancelarEnCheckInSinTrasladoReembolsaSoloLosServicios() {
+		reserva.agregarServicio(excursionGuiadaMuseo);
+		reserva.confirmar();
+		reserva.hacerCheckIn();
 
-        reserva.finalizar();
+		reserva.cancelar();
 
-        verify(estado).finalizar(reserva);
-    }
+		assertEquals(5000.0, reserva.getVouchers().get(0).getMonto(), 0.01);
+	}
 
-    @Test
-    void cancelarDelegaEnElEstadoActual() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
-        EstadoReserva estado = mock(EstadoReserva.class);
-        reserva.setEstadoActual(estado);
+	@Test
+	void cancelarEnCursoReembolsaSoloServiciosYNoLiberaCupo() {
+		reserva.setEstrategiaDeTraslado(trasladoExpress);
+		reserva.agregarServicio(excursionGuiadaMuseo);
+		reserva.confirmar();
+		reserva.hacerCheckIn();
+		reserva.iniciar();
 
-        reserva.cancelar();
+		reserva.cancelar();
 
-        verify(estado).cancelar(reserva);
-    }
+		assertEquals(5000.0, reserva.getVouchers().get(0).getMonto(), 0.01);
+		verify(excursionGuiadaMuseo, never()).liberarCupo(anyInt());
+	}
 
-    @Test
-    void aceptarLeDiceAlVisitorQueVisiteLaReserva() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
-        ReporteVisitor visitor = mock(ReporteVisitor.class);
+	@Test
+	void testReembolsarServiciosGeneraVoucherSoloConElCostoDeLosServicios() {
+		reserva.agregarServicio(excursionGuiadaMuseo);
 
-        reserva.aceptar(visitor);
+		reserva.reembolsarServicios();
 
-        verify(visitor).visitarReserva(reserva);
-    }
-    
-    @Test
-    void setFechaGuardaLaFecha() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
+		assertEquals(1, reserva.getVouchers().size());
+		assertEquals(5000.0, reserva.getVouchers().get(0).getMonto(), 0.01);
+	}
 
-        reserva.setFecha("2026-06-15");
+	@Test
+	void registrarVoucherLoAgregaALosVouchersDeLaReserva() {
+		Voucher voucher = mock(Voucher.class);
 
-        assertEquals("2026-06-15", reserva.getFecha());
-    }
+		reserva.registrarVoucher(voucher);
 
-    @Test
-    void sinFechaNoEstaEnPeriodo() {
-        Reserva reserva = new Reserva(mock(Cliente.class));
+		assertEquals(1, reserva.getVouchers().size());
+		assertSame(voucher, reserva.getVouchers().get(0));
+	}
 
-        assertFalse(reserva.estaEnPeriodo(new Cupo(0, "2026-01-01", "2026-12-31")));
-    }
+	// ---------- flujo completo ----------
+	@Test
+	void flujoCompletoHastaFinalizada() {
+		reserva.confirmar();
+		reserva.hacerCheckIn();
+		reserva.iniciar();
+		reserva.finalizar();
 
+		assertEquals(TipoEstado.FINALIZADA, reserva.getEstadoActual().tipo());
+		assertThrows(OperacionInvalidaException.class, reserva::cancelar);
+	}
+
+	@Test
+	void noSePuedeSaltearEstados() {
+		assertThrows(OperacionInvalidaException.class, reserva::hacerCheckIn);
+		assertThrows(OperacionInvalidaException.class, reserva::iniciar);
+		assertThrows(OperacionInvalidaException.class, reserva::finalizar);
+	}
+
+	// ---------- delegación en el estado ----------
+	@Test
+	void lasOperacionesSeDelegaEnElEstadoActual() {
+		EstadoReserva estado = mock(EstadoReserva.class);
+		reserva.setEstadoActual(estado);
+
+		reserva.agregarServicio(excursionGuiadaMuseo);
+		reserva.quitarServicio(excursionGuiadaMuseo);
+		reserva.confirmar();
+		reserva.hacerCheckIn();
+		reserva.iniciar();
+		reserva.finalizar();
+		reserva.cancelar();
+
+		verify(estado).agregarServicio(reserva, excursionGuiadaMuseo);
+		verify(estado).quitarServicio(reserva, excursionGuiadaMuseo);
+		verify(estado).confirmar(reserva);
+		verify(estado).hacerCheckIn(reserva);
+		verify(estado).iniciar(reserva);
+		verify(estado).finalizar(reserva);
+		verify(estado).cancelar(reserva);
+	}
+
+	// ---------- observers ----------
+	@Test
+	void unObservadorEsNotificadoConElEstadoAnteriorYElNuevo() {
+		EstadoReserva anterior = reserva.getEstadoActual();
+		EstadoReserva nuevo = mock(EstadoReserva.class);
+		reserva.agregarObservador(observadorMail);
+
+		reserva.setEstadoActual(nuevo);
+
+		verify(observadorMail).actualizarEstado(reserva, anterior, nuevo);
+	}
+
+	@Test
+	void todosLosObservadoresSonNotificadosCuandoCambiaElEstado() {
+		EstadoReserva anterior = reserva.getEstadoActual();
+		EstadoReserva nuevo = mock(EstadoReserva.class);
+		reserva.agregarObservador(observadorMail);
+		reserva.agregarObservador(observadorPush);
+
+		reserva.setEstadoActual(nuevo);
+
+		verify(observadorMail).actualizarEstado(reserva, anterior, nuevo);
+		verify(observadorPush).actualizarEstado(reserva, anterior, nuevo);
+	}
+
+	@Test
+	void unaTransicionRealNotificaAnteriorYNuevo() {
+		EstadoReserva anterior = reserva.getEstadoActual();
+		reserva.agregarObservador(observadorMail);
+
+		reserva.confirmar();
+
+		verify(observadorMail).actualizarEstado(eq(reserva), eq(anterior), any(EstadoConfirmada.class));
+	}
+
+	@Test
+	void unObservadorQuitadoYaNoEsNotificado() {
+		reserva.agregarObservador(observadorMail);
+		reserva.quitarObservador(observadorMail);
+
+		reserva.setEstadoActual(mock(EstadoReserva.class));
+
+		verifyNoInteractions(observadorMail);
+	}
+
+	// ---------- visitor y fechas ----------
+	@Test
+	void aceptarLeDiceAlVisitorQueVisiteLaReserva() {
+		ReporteVisitor visitor = mock(ReporteVisitor.class);
+
+		reserva.aceptar(visitor);
+
+		verify(visitor).visitarReserva(reserva);
+	}
+
+	@Test
+	void setFechaGuardaLaFecha() {
+		reserva.setFecha("2026-06-15");
+		assertEquals("2026-06-15", reserva.getFecha());
+	}
+
+	@Test
+	void sinFechaNoEstaEnPeriodo() {
+		assertFalse(reserva.estaEnPeriodo(new Cupo(0, "2026-01-01", "2026-12-31")));
+	}
+
+	@Test
+	void conFechaEstaEnPeriodoSoloDentroDeLosLimites() {
+		reserva.setFecha("2026-06-15");
+
+		assertTrue(reserva.estaEnPeriodo(new Cupo(0, "2026-01-01", "2026-12-31")));
+		assertTrue(reserva.estaEnPeriodo(new Cupo(0, "2026-06-15", "2026-06-15")));
+		assertFalse(reserva.estaEnPeriodo(new Cupo(0, "2026-07-01", "2026-12-31")));
+		assertFalse(reserva.estaEnPeriodo(new Cupo(0, "2026-01-01", "2026-06-01")));
+	}
 }

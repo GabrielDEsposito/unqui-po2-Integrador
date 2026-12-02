@@ -11,6 +11,18 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ar.edu.unq.po2.integrador.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import ar.edu.unq.po2.integrador.EstadoCheckIn;
 import ar.edu.unq.po2.integrador.Fidelizacion;
 import ar.edu.unq.po2.integrador.Reserva;
 
@@ -18,6 +30,7 @@ public class FidelizacionTest {
 
 	private final PrintStream original = System.out;
 	private ByteArrayOutputStream salida;
+	private final EstadoReserva anterior = new EstadoCheckIn();
 
 	@BeforeEach
 	void capturarSalida() {
@@ -32,7 +45,7 @@ public class FidelizacionTest {
 
 	@Test
 	void alCancelarEnviaElCuponDel5Porciento() {
-		new Fidelizacion().reservaCancelada(mock(Reserva.class));
+		new Fidelizacion().actualizarEstado(mock(Reserva.class), anterior, new EstadoCancelada());
 
 		assertTrue(salida.toString().contains("5%"));
 	}
@@ -42,9 +55,11 @@ public class FidelizacionTest {
 		Fidelizacion fidelizacion = new Fidelizacion();
 		Reserva reserva = mock(Reserva.class);
 
-		fidelizacion.reservaConfirmada(reserva);
-		fidelizacion.reservaEnCurso(reserva);
-		fidelizacion.reservaFinalizada(reserva);
+		fidelizacion.actualizarEstado(reserva, anterior, new EstadoSolicitudPendiente());
+		fidelizacion.actualizarEstado(reserva, anterior, new EstadoConfirmada());
+		fidelizacion.actualizarEstado(reserva, anterior, new EstadoCheckIn());
+		fidelizacion.actualizarEstado(reserva, anterior, new EstadoEnCurso());
+		fidelizacion.actualizarEstado(reserva, anterior, new EstadoFinalizada());
 
 		assertEquals("", salida.toString());
 	}

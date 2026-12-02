@@ -8,7 +8,6 @@ public class Reserva implements Visitable {
 	private final Cliente cliente;
 	private List<ItemCatalogo> items = new ArrayList<>();
 	private List<Voucher> vouchers = new ArrayList<>();
-	//private float tazas;
 	private EstadoReserva estadoActual;
 	private EstadoTraslado trasladoActual;
 	private List<ObservadorReserva> observadores = new ArrayList<>();
@@ -17,9 +16,6 @@ public class Reserva implements Visitable {
 	
 	public Reserva(Cliente cliente) {
 		this.cliente = cliente;
-		this.items = new ArrayList<>();
-	    this.vouchers = new ArrayList<>();
-	    this.observadores = new ArrayList<>();
 		this.estadoActual = new EstadoSolicitudPendiente();
 		
 	}
@@ -32,36 +28,26 @@ public class Reserva implements Visitable {
 		return vouchers;
 	}
 	
+	public MetodoPago getMetodoPago() {
+		return metodoPago;
+	}
+	
 	public void setMetodoPago(MetodoPago metodo) {
 		this.metodoPago = metodo;
 	}
 	
-	public MetodoPago getMetodoPago() {
-		return metodoPago;
-	}
+	// --------- estados y observadores ---------
 	
 	public EstadoReserva getEstadoActual() {
 		return estadoActual;
 	}
 	
 	public void setEstadoActual(EstadoReserva nuevo) {
+		EstadoReserva anterior = this.estadoActual;
 		this.estadoActual = nuevo;
-		this.notificarObservadores();
+		this.notificarObservadores(this, anterior, nuevo);
 	}
 	
-	//public void setEstadoActual(EstadoReserva nuevo) {
-		//EstadoReserva anterior = this.estadoActual;
-		//this.estadoActual = nuevo;
-		//this.notificarObservadores(anterior, nuevo);
-	//}
-	
-	public void agregarServicio(ItemCatalogo item) {
-		items.add(item); //estadoActual.agregarServicio(this, item);
-	}
-
-	public void quitarServicio(ItemCatalogo item) {
-		items.remove(item); 
-	}
 	public void agregarObservador(ObservadorReserva observador) {
 		observadores.add(observador);
 	}
@@ -70,18 +56,13 @@ public class Reserva implements Visitable {
 		observadores.remove(observador);
 	}
 	
-	private void notificarObservadores() {
-		for (ObservadorReserva obs : observadores) {
-			estadoActual.notificar(obs, this);
+	private void notificarObservadores(Reserva reserva, EstadoReserva anterior, EstadoReserva nuevo) {
+		for (ObservadorReserva o : observadores) {
+			o.actualizarEstado(this, anterior, nuevo);
 		}
 	}
 	
-	
-	//private void notificarObservadores(EstadoReserva anterior, EstadoReserva nuevo) {
-		//for(ObservadorReserva obs: observadores) {
-			//obs.actualizar(this, anterior, nuevo);
-		//}
-	//}
+	// ------- cupos -------
 	
 	public void reservarCupos() {
 		for (ItemCatalogo item : items) {
@@ -99,6 +80,8 @@ public class Reserva implements Visitable {
 			item.liberarCupo(1);
 		}
 	}
+	
+	// ------- costos y reembolsos -------
 	
 	public double costoServicio() {
 		float totalServicios = 0;
@@ -129,8 +112,8 @@ public class Reserva implements Visitable {
 	}	
 	
 	private double costoTraslado() {
-		return this.getEstrategiaDeTraslado().calcularCostoTraslado(this);
-		 
+		if (trasladoActual == null) return 0;
+		return trasladoActual.calcularCostoTraslado(this);
 	}
 	
 	public EstadoTraslado getEstrategiaDeTraslado() {
@@ -146,6 +129,16 @@ public class Reserva implements Visitable {
 		
 	}
 
+	// ------- operaciones: delegan a los estados
+	
+	public void agregarServicio(ItemCatalogo item) {
+		estadoActual.agregarServicio(this, item); 
+	}
+
+	public void quitarServicio(ItemCatalogo item) {
+		estadoActual.quitarServicio(this, item); 
+	}
+	
 	public void confirmar() {
 		estadoActual.confirmar(this);
 	}
@@ -166,6 +159,18 @@ public class Reserva implements Visitable {
 		estadoActual.cancelar(this);
 	}
 	
+	// ------- metodos de los estados -------
+	
+	public void incorporarServicio(ItemCatalogo item) {
+		items.add(item);
+	}
+	
+	public void retirarServicio(ItemCatalogo item) {
+		items.remove(item);
+	}
+	
+	// ------- visitor y fecha -------
+	
     @Override
     public void aceptar(ReporteVisitor visitor) { 
 		visitor.visitarReserva(this); 
@@ -179,6 +184,7 @@ public class Reserva implements Visitable {
 	}
 
 	public boolean estaEnPeriodo(Cupo periodo) {
-	return fecha != null && periodo.incluye(fecha);
+		return fecha != null && periodo.incluye(fecha);
 	}
+
 }
