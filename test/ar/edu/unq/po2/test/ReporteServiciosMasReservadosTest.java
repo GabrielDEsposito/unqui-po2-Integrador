@@ -9,11 +9,13 @@ import java.util.List;
 
 class ReporteServiciosMasReservadosTest {
 
+    private final Cupo periodo = new Cupo(0, "2026-01-01", "2026-12-31");
+
     @Test
     void aceptarSeIdentificaAnteElVisitorYDevuelveSuResultado() {
         VisitorReporte visitor = mock(VisitorReporte.class);
         ReporteServiciosMasReservados reporte =
-            new ReporteServiciosMasReservados("2026-01-01", "2026-12-31", List.of());
+            new ReporteServiciosMasReservados(periodo, List.of());
         when(visitor.visitar(reporte)).thenReturn("resultado");
 
         assertEquals("resultado", reporte.aceptar(visitor));
@@ -28,9 +30,18 @@ class ReporteServiciosMasReservadosTest {
         when(muchas.getUnidadesVendidas()).thenReturn(5);
 
         ReporteServiciosMasReservados reporte =
-            new ReporteServiciosMasReservados("2026-01-01", "2026-12-31", List.of(pocas, muchas));
+            new ReporteServiciosMasReservados(periodo, List.of(pocas, muchas));
 
         assertSame(muchas, reporte.getFilas().get(0));
         assertSame(pocas, reporte.getFilas().get(1));
+    }
+
+    @Test
+    void getDesdeYGetHastaDevuelvenLasFechasDelPeriodo() {
+        ReporteServiciosMasReservados reporte =
+            new ReporteServiciosMasReservados(periodo, List.of());
+
+        assertEquals("2026-01-01", reporte.getDesde());
+        assertEquals("2026-12-31", reporte.getHasta());
     }
 }

@@ -55,4 +55,45 @@ public class CupoTest {
         c.liberar(10);
         assertEquals(0, c.getReservados());
     }
+    
+    @Test
+    void setTotalActualizaElTotalYLosDisponibles() {
+        Cupo c = new Cupo(5);
+        c.reservar(2);
+
+        int resultado = c.setTotal(10);
+
+        assertEquals(10, resultado);
+        assertEquals(10, c.getTotal());
+        assertEquals(8, c.disponibles());
+    }
+
+    @Test
+    void incluyeConFechaNullDevuelveFalse() {
+        Cupo c = new Cupo(5, "2026-01-10", "2026-01-20");
+        assertFalse(c.incluye(null));
+    }
+
+    @Test
+    void incluyeSinLimitesAceptaCualquierFecha() {
+        Cupo c = new Cupo(5);
+        assertTrue(c.incluye("2026-05-05"));
+    }
+
+    @Test
+    void incluyeFechaDentroDelRangoYEnLosExtremos() {
+        Cupo c = new Cupo(5, "2026-01-10", "2026-01-20");
+
+        assertTrue(c.incluye("2026-01-15"));
+        assertTrue(c.incluye("2026-01-10"));
+        assertTrue(c.incluye("2026-01-20"));
+    }
+
+    @Test
+    void incluyeFechaFueraDelRangoDevuelveFalse() {
+        Cupo c = new Cupo(5, "2026-01-10", "2026-01-20");
+
+        assertFalse(c.incluye("2026-01-09"));
+        assertFalse(c.incluye("2026-01-21"));
+    }
 }
