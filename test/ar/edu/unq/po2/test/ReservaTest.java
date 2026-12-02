@@ -260,9 +260,7 @@ public class ReservaTest {
     void sinFechaNoEstaEnPeriodo() {
         Reserva reserva = new Reserva(mock(Cliente.class));
 
-        assertFalse(reserva.estaEnPeriodo("2026-01-01", "2026-12-31"));
+        assertFalse(reserva.estaEnPeriodo(new Cupo(0, "2026-01-01", "2026-12-31")));
     }
 
 }
-
-

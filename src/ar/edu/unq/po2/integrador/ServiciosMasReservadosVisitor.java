@@ -3,23 +3,22 @@ package ar.edu.unq.po2.integrador;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ServiciosMasReservadosVisitor extends ReporteVisitorAdapter {
-    private final String desde;
-    private final String hasta;
-    private final List<RegistroVenta> registros = new ArrayList<>();
 
-    public ServiciosMasReservadosVisitor(String desde, String hasta) {
-        this.desde = desde;
-        this.hasta = hasta;
-    }
+public class ServiciosMasReservadosVisitor extends ReporteVisitorAdapter {
+    private final List<RegistroVenta> registros = new ArrayList<>();
+    private final Cupo periodo;
+
+    public ServiciosMasReservadosVisitor(Cupo periodo) {
+	this.periodo = periodo;
+}
 
     @Override
-    public void visitarReserva(Reserva reserva) {
-        if (!reserva.estaEnPeriodo(desde, hasta)) return;
-        for (ItemCatalogo item : reserva.getItems()) {
-            item.aceptar(this);
-        }
-    }
+public void visitarReserva(Reserva reserva) {
+	if (!reserva.estaEnPeriodo(periodo)) return;
+	for (ItemCatalogo item : reserva.getItems()) {
+		item.aceptar(this);
+	}
+}
 
     @Override
     public void visitarServicio(ServicioIndividual servicio) { registrar(servicio); }
@@ -42,15 +41,15 @@ public class ServiciosMasReservadosVisitor extends ReporteVisitorAdapter {
         }
         return null;
     }
-
+    
     public ReporteServiciosMasReservados getReporte() {
-        List<FilaServicioReservado> filas = new ArrayList<>();
+	List<FilaServicioReservado> filas = new ArrayList<>();
         for (RegistroVenta r : registros) {
             filas.add(new FilaServicioReservado(r.getItem().getNombre(),
                                                 r.getUnidades(), r.getPrecioPromedio()));
         }
-        return new ReporteServiciosMasReservados(desde, hasta, filas);
-    }
+	return new ReporteServiciosMasReservados(periodo, filas);
+}
 
 }
 

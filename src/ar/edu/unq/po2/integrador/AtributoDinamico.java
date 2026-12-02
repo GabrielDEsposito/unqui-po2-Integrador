@@ -1,14 +1,18 @@
 package ar.edu.unq.po2.integrador;
 
 public class AtributoDinamico {
-    private String nombre;
-    private boolean obligatorio;
-    private EstrategiaValidacion estrategiaValidacion;
+    private final String nombre;
+    private final boolean obligatorio;
+    private final TipoAtributo tipo;
 
-    public AtributoDinamico(String nombre, boolean obligatorio, EstrategiaValidacion estrategia) {
+    public AtributoDinamico(String nombre, boolean obligatorio, String tipo) {
+        this(nombre, obligatorio, TipoAtributo.valueOf(tipo.trim().toUpperCase()));
+    }
+
+    public AtributoDinamico(String nombre, boolean obligatorio, TipoAtributo tipo) {
         this.nombre = nombre;
         this.obligatorio = obligatorio;
-        this.estrategiaValidacion = estrategia;
+        this.tipo = tipo;
     }
 
     public String getNombre() {
@@ -20,11 +24,9 @@ public class AtributoDinamico {
     }
 
     public boolean validarValor(String valor) {
-    if (valor == null || valor.isBlank()) {
-        return !obligatorio;             
+        if (valor == null || valor.isBlank()) {
+            return !obligatorio;
+        }
+        return tipo.esConsistente(valor);
     }
-    return estrategiaValidacion.esConsistente(valor); 
-    }
-    
-    
 }
