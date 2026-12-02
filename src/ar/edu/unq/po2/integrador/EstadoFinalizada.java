@@ -49,4 +49,9 @@ public class EstadoFinalizada implements EstadoReserva{
 		
 	}
 
+	@Override
+	public void notificar(ObservadorReserva obs, Reserva reserva) {
+		obs.reservaFinalizada(reserva);
+	}
+
 }

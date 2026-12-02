@@ -49,4 +49,9 @@ public class EstadoCancelada implements EstadoReserva{
 		
 	}
 
+	@Override
+	public void notificar(ObservadorReserva obs, Reserva reserva) {
+		obs.reservaCancelada(reserva);
+	}
+
 }
