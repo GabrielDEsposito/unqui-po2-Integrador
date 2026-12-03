@@ -35,8 +35,8 @@ public class Cupo {
 		return reservados;
 	}
 	
-	public int setReservados(int reservados) {
-		return this.reservados = reservados;
+	public void setReservados(int reservados) {
+		this.reservados = reservados;
 	}
 	
 	
