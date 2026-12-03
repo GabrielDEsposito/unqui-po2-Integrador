@@ -17,7 +17,7 @@ public class ServicioIndividualTest {
 	@Test
 	void servicioIndividualRespondeConSusDatos() {
 		ServicioIndividual hotel = new ServicioIndividual(1, "Hotel Central", "Centro", "OperadorX",
-				Categoria.ALOJAMIENTO, 15000, 10, new Cupo(5));
+				Categoria.ALOJAMIENTO, 15000, 10, new Cupo(5, null, null));
 
 		assertTrue(hotel.perteneceACategoria(Categoria.ALOJAMIENTO));
 		assertFalse(hotel.perteneceACategoria(Categoria.VUELO));
@@ -28,14 +28,14 @@ public class ServicioIndividualTest {
 	@Test
 	void descuentoFueraDeRangoLanzaExcepcion() {
 		assertThrows(IllegalArgumentException.class, () -> new ServicioIndividual(1, "Hotel", "desc", "Op",
-				Categoria.ALOJAMIENTO, 1000, 101, new Cupo(5)));
+				Categoria.ALOJAMIENTO, 1000, 101, new Cupo(5, null, null)));
 		assertThrows(IllegalArgumentException.class, () -> new ServicioIndividual(1, "Hotel", "desc", "Op",
-				Categoria.ALOJAMIENTO, 1000, -1, new Cupo(5)));
+				Categoria.ALOJAMIENTO, 1000, -1, new Cupo(5, null, null)));
 	}
 
 	@Test
 	void getters() {
-		Cupo cupo = new Cupo(5);
+		Cupo cupo = new Cupo(5, null, null);
 		ServicioIndividual s = new ServicioIndividual(7, "Hotel", "desc", "OperadorX",
 				Categoria.ALOJAMIENTO, 1000, 0, cupo);
 
@@ -50,16 +50,16 @@ public class ServicioIndividualTest {
 	@Test
 	void sinCupoNoHayDisponibilidad() {
 		ServicioIndividual s = new ServicioIndividual(1, "Hotel", "desc", "Op",
-				Categoria.ALOJAMIENTO, 1000, 0, new Cupo(0));
+				Categoria.ALOJAMIENTO, 1000, 0, new Cupo(0, null, null));
 		assertFalse(s.tieneCupoDisponible());
 	}
 
 	@Test
 	void descuentosEnLosLimitesSonValidos() {
 		ServicioIndividual gratis = new ServicioIndividual(1, "H", "d", "Op",
-				Categoria.ALOJAMIENTO, 1000, 100, new Cupo(1));
+				Categoria.ALOJAMIENTO, 1000, 100, new Cupo(1, null, null));
 		ServicioIndividual sinDescuento = new ServicioIndividual(2, "H", "d", "Op",
-				Categoria.ALOJAMIENTO, 1000, 0, new Cupo(1));
+				Categoria.ALOJAMIENTO, 1000, 0, new Cupo(1, null, null));
 
 		assertEquals(0.0, gratis.getPrecioFinal(), 0.001);
 		assertEquals(1000.0, sinDescuento.getPrecioFinal(), 0.001);

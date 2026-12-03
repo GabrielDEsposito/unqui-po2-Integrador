@@ -52,5 +52,5 @@ public class EstadoCancelada implements EstadoReserva{
 		throw new OperacionInvalidaException("la reserva está cancelada");
 		
 	}
-
+	
 }

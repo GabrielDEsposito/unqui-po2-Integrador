@@ -6,17 +6,12 @@ public class Cupo {
 	private String desde;
 	private String hasta;
 	
-	public Cupo(int total) {
-		if (total < 0) throw new IllegalArgumentException("El cupo no puede ser negativo");
-		this.total = total;
-	}
-
 	public Cupo(int total, String desde, String hasta) {
-	this(total);
-	this.desde = desde;
-	this.hasta = hasta;
+	    if (total < 0) throw new IllegalArgumentException("El cupo no puede ser negativo");
+	    this.total = total;
+	    this.desde = desde;
+	    this.hasta = hasta;
 	}
-
 	
 	public boolean hayDisponible() {
 		return reservados < total;
@@ -30,8 +25,8 @@ public class Cupo {
 		return total;
 	}
 	
-	public int setTotal(int total) {
-		return this.total = total;
+	public void setTotal(int total) {
+		this.total = total;
 	}
 	
 	public int getReservados() {

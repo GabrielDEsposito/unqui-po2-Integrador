@@ -13,12 +13,12 @@ import ar.edu.unq.po2.integrador.CupoInsuficienteException;
 public class CupoTest {
     @Test
     void cupoNegativoLanzaExcepcion() {
-        assertThrows(IllegalArgumentException.class, () -> new Cupo(-1));
+        assertThrows(IllegalArgumentException.class, () -> new Cupo(-1, null, null));
     }
 
     @Test
     void reservarDisminuyeLosDisponibles() {
-        Cupo c = new Cupo(5);
+        Cupo c = new Cupo(5, null, null);
         c.reservar(2);
 
         assertEquals(3, c.disponibles());
@@ -29,20 +29,20 @@ public class CupoTest {
 
     @Test
     void reservarTodoDejaSinDisponibilidad() {
-        Cupo c = new Cupo(2);
+        Cupo c = new Cupo(2, null, null);
         c.reservar(2);
         assertFalse(c.hayDisponible());
     }
 
     @Test
     void reservarDeMasLanzaExcepcion() {
-        Cupo c = new Cupo(2);
+        Cupo c = new Cupo(2, null, null);
         assertThrows(CupoInsuficienteException.class, () -> c.reservar(3));
     }
 
     @Test
     void liberarAumentaLosDisponibles() {
-        Cupo c = new Cupo(5);
+        Cupo c = new Cupo(5, null, null);
         c.reservar(3);
         c.liberar(2);
         assertEquals(1, c.getReservados());
@@ -50,7 +50,7 @@ public class CupoTest {
 
     @Test
     void liberarDeMasNoDejaReservadosNegativos() {
-        Cupo c = new Cupo(5);
+        Cupo c = new Cupo(5, null, null);
         c.reservar(1);
         c.liberar(10);
         assertEquals(0, c.getReservados());
@@ -58,12 +58,12 @@ public class CupoTest {
     
     @Test
     void setTotalActualizaElTotalYLosDisponibles() {
-        Cupo c = new Cupo(5);
+        Cupo c = new Cupo(5, null, null);
         c.reservar(2);
 
-        int resultado = c.setTotal(10);
+        c.setTotal(10);
 
-        assertEquals(10, resultado);
+        assertEquals(10, c.getTotal());
         assertEquals(10, c.getTotal());
         assertEquals(8, c.disponibles());
     }
@@ -76,7 +76,7 @@ public class CupoTest {
 
     @Test
     void incluyeSinLimitesAceptaCualquierFecha() {
-        Cupo c = new Cupo(5);
+        Cupo c = new Cupo(5, null, null);
         assertTrue(c.incluye("2026-05-05"));
     }
 
