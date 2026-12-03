@@ -5,11 +5,13 @@ import ar.edu.unq.po2.integrador.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
 import java.util.List;
 
 class ReporteServiciosMasReservadosTest {
 
-    private final Cupo periodo = new Cupo(0, "2026-01-01", "2026-12-31");
+	private final Cupo periodo = new Cupo(0, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
 
     @Test
     void aceptarSeIdentificaAnteElVisitorYDevuelveSuResultado() {
@@ -41,7 +43,7 @@ class ReporteServiciosMasReservadosTest {
         ReporteServiciosMasReservados reporte =
             new ReporteServiciosMasReservados(periodo, List.of());
 
-        assertEquals("2026-01-01", reporte.getDesde());
-        assertEquals("2026-12-31", reporte.getHasta());
+        assertEquals(LocalDate.of(2026, 1, 1), reporte.getDesde());
+        assertEquals(LocalDate.of(2026, 12, 31), reporte.getHasta());
     }
 }

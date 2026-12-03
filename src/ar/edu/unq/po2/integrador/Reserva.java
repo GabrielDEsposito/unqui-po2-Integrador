@@ -3,6 +3,7 @@ package ar.edu.unq.po2.integrador;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.time.LocalDate;
 
 public class Reserva implements Visitable {
 	private final Cliente cliente;
@@ -12,7 +13,7 @@ public class Reserva implements Visitable {
 	private EstadoTraslado trasladoActual;
 	private List<ObservadorReserva> observadores = new ArrayList<>();
 	private MetodoPago metodoPago;
-	private String fecha;
+	private LocalDate fecha;
 	
 	public Reserva(Cliente cliente) {
 		this.cliente = cliente;
@@ -176,10 +177,10 @@ public class Reserva implements Visitable {
 		visitor.visitarReserva(this); 
 	}
 
-	public String getFecha() { 
+	public LocalDate getFecha() { 
 		return fecha; 
 	}
-	public void setFecha(String fecha) { 
+	public void setFecha(LocalDate fecha) { 
 		this.fecha = fecha; 
 	}
 

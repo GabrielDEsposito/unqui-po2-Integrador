@@ -1,5 +1,6 @@
 package ar.edu.unq.po2.integrador;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -16,11 +17,11 @@ public class ReporteServiciosMasReservados implements Reporte {
 		.toList();
     }
 
-    public String getDesde() { 
+    public LocalDate getDesde() { 
         return periodo.getDesde(); 
     }
     
-    public String getHasta() { 
+    public LocalDate getHasta() { 
         return periodo.getHasta(); 
     }
 

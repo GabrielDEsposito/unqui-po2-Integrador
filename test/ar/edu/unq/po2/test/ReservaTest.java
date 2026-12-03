@@ -14,6 +14,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -310,22 +312,22 @@ public class ReservaTest {
 
 	@Test
 	void setFechaGuardaLaFecha() {
-		reserva.setFecha("2026-06-15");
-		assertEquals("2026-06-15", reserva.getFecha());
+		reserva.setFecha(LocalDate.of(2026, 6, 15));
+	    assertEquals(LocalDate.of(2026, 6, 15), reserva.getFecha());
 	}
 
 	@Test
 	void sinFechaNoEstaEnPeriodo() {
-		assertFalse(reserva.estaEnPeriodo(new Cupo(0, "2026-01-01", "2026-12-31")));
+		assertFalse(reserva.estaEnPeriodo(new Cupo(0, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31))));
 	}
 
 	@Test
 	void conFechaEstaEnPeriodoSoloDentroDeLosLimites() {
-		reserva.setFecha("2026-06-15");
+		reserva.setFecha(LocalDate.of(2026, 6, 15));
 
-		assertTrue(reserva.estaEnPeriodo(new Cupo(0, "2026-01-01", "2026-12-31")));
-		assertTrue(reserva.estaEnPeriodo(new Cupo(0, "2026-06-15", "2026-06-15")));
-		assertFalse(reserva.estaEnPeriodo(new Cupo(0, "2026-07-01", "2026-12-31")));
-		assertFalse(reserva.estaEnPeriodo(new Cupo(0, "2026-01-01", "2026-06-01")));
+		assertTrue(reserva.estaEnPeriodo(new Cupo(0, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31))));
+		assertTrue(reserva.estaEnPeriodo(new Cupo(0, LocalDate.of(2026, 6, 15), LocalDate.of(2026, 6, 15))));
+		assertFalse(reserva.estaEnPeriodo(new Cupo(0, LocalDate.of(2026, 7, 1), LocalDate.of(2026, 12, 31))));
+		assertFalse(reserva.estaEnPeriodo(new Cupo(0, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 1))));
 	}
 }
