@@ -1,9 +1,7 @@
 package ar.edu.unq.po2.integrador;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class ServicioIndividual extends ItemCatalogo{
 	
@@ -13,8 +11,7 @@ public class ServicioIndividual extends ItemCatalogo{
 	private final double precioBase;
 	private final double descuentoPromocional;
 	private final Cupo cupo;
-	private List<AtributoDinamico> atributosDinamicos = new ArrayList<>();
-	private final Map<String, String> valores = new HashMap<>();
+	private final List<AtributoDinamico> atributosDinamicos = new ArrayList<>();
 	
 	public ServicioIndividual(int reservaId, String nombre, String descripcion, String proveedor, Categoria categoria, double precioBase, double descuentoPromocional, Cupo cupo) {
 		super(nombre, descripcion);
@@ -40,7 +37,7 @@ public class ServicioIndividual extends ItemCatalogo{
 	}
 	public String getProveedor() {
 		return proveedor;
-	}//asd
+	}
 	
 	@Override
 	public double getPrecioFinal() {
@@ -68,17 +65,16 @@ public class ServicioIndividual extends ItemCatalogo{
 	}
 
 	public void agregarAtributo(AtributoDinamico atributo) {
-    atributosDinamicos.add(atributo);
-	}
-
-	public void asignarValor(String nombreAtributo, String valor) {
-    valores.put(nombreAtributo, valor);
+		boolean repetido = atributosDinamicos.stream().anyMatch(a -> a.getNombre().equals(atributo.getNombre()));
+	    if (repetido) {
+	        throw new IllegalArgumentException("Atributo ya definido: " + atributo.getNombre());
+	    }
+	    atributosDinamicos.add(atributo);
 	}
 
 	public boolean esValido() {
-    boolean fijosOk = getNombre() != null && !getNombre().isBlank();
-    return fijosOk && atributosDinamicos.stream()
-            .allMatch(a -> a.validarValor(valores.get(a.getNombre())));
+		boolean fijosOk = getNombre() != null && !getNombre().isBlank();
+	    return fijosOk && atributosDinamicos.stream().allMatch(AtributoDinamico::esValido);
 	}
 
 	@Override
