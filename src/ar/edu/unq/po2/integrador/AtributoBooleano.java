@@ -21,4 +21,5 @@ public class AtributoBooleano extends AtributoDinamico {
     protected boolean tieneValor() {
     	return valor != null;
     }
+    
 }

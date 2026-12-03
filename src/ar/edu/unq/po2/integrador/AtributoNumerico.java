@@ -22,4 +22,5 @@ public class AtributoNumerico extends AtributoDinamico {
     protected boolean tieneValor() {
     	return valor != null;
     }
+    
 }

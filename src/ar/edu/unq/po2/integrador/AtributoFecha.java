@@ -24,4 +24,5 @@ public class AtributoFecha extends AtributoDinamico {
     protected boolean tieneValor() {
     	return valor != null;
     }
+    
 }

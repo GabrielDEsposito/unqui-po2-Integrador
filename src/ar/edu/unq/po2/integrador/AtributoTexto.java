@@ -22,4 +22,5 @@ public class AtributoTexto extends AtributoDinamico {
     protected boolean tieneValor() {
     	return valor != null && !valor.isBlank();
     }
+    
 }

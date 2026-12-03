@@ -22,4 +22,5 @@ public abstract class AtributoDinamico {
     }
     
     protected abstract boolean tieneValor();
+    
 }
