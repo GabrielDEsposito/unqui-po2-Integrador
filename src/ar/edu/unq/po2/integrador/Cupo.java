@@ -1,12 +1,14 @@
 package ar.edu.unq.po2.integrador;
 
+import java.time.LocalDate;
+
 public class Cupo {
 	private int total;
 	private int reservados;
-	private String desde;
-	private String hasta;
+	private LocalDate desde;
+	private LocalDate hasta;
 	
-	public Cupo(int total, String desde, String hasta) {
+	public Cupo(int total, LocalDate desde, LocalDate hasta) {
 	    if (total < 0) throw new IllegalArgumentException("El cupo no puede ser negativo");
 	    this.total = total;
 	    this.desde = desde;
@@ -47,12 +49,12 @@ public class Cupo {
         reservados = Math.max(0, reservados - unidades);
     }
 
-	public String getDesde() { return desde; }
-	public String getHasta() { return hasta; }
+	public LocalDate getDesde() { return desde; }
+	public LocalDate getHasta() { return hasta; }
 
-	public boolean incluye(String fecha) {
-	return fecha != null
-		&& (desde == null || fecha.compareTo(desde) >= 0)
-		&& (hasta == null || fecha.compareTo(hasta) <= 0);
+	public boolean incluye(LocalDate fecha) {
+	    return fecha != null
+	        && (desde == null || !fecha.isBefore(desde))
+	        && (hasta == null || !fecha.isAfter(hasta));
 	}
 }

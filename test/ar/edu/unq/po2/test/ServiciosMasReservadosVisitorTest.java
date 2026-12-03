@@ -19,11 +19,12 @@ import ar.edu.unq.po2.integrador.ReporteServiciosMasReservados;
 import ar.edu.unq.po2.integrador.Reserva;
 import ar.edu.unq.po2.integrador.ServicioIndividual;
 import ar.edu.unq.po2.integrador.ServiciosMasReservadosVisitor;
+import java.time.LocalDate;
 
 class ServiciosMasReservadosVisitorTest {
 
-    private static final String DESDE = "2026-01-01";
-    private static final String HASTA = "2026-12-31";
+	private static final LocalDate DESDE = LocalDate.of(2026, 1, 1);
+	private static final LocalDate HASTA = LocalDate.of(2026, 12, 31);
 
     private Cupo periodo;
     private ServiciosMasReservadosVisitor visitor;

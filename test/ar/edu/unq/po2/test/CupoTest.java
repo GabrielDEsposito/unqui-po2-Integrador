@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.Test;
 
 import ar.edu.unq.po2.integrador.Cupo;
@@ -70,30 +72,30 @@ public class CupoTest {
 
     @Test
     void incluyeConFechaNullDevuelveFalse() {
-        Cupo c = new Cupo(5, "2026-01-10", "2026-01-20");
+        Cupo c = new Cupo(5, LocalDate.of(2026, 1, 10), LocalDate.of(2026, 1, 20));
         assertFalse(c.incluye(null));
     }
 
     @Test
     void incluyeSinLimitesAceptaCualquierFecha() {
         Cupo c = new Cupo(5, null, null);
-        assertTrue(c.incluye("2026-05-05"));
+        assertTrue(c.incluye(LocalDate.of(2026, 5, 5)));
     }
 
     @Test
     void incluyeFechaDentroDelRangoYEnLosExtremos() {
-        Cupo c = new Cupo(5, "2026-01-10", "2026-01-20");
+        Cupo c = new Cupo(5, LocalDate.of(2026, 1, 10), LocalDate.of(2026, 1, 20));
 
-        assertTrue(c.incluye("2026-01-15"));
-        assertTrue(c.incluye("2026-01-10"));
-        assertTrue(c.incluye("2026-01-20"));
+        assertTrue(c.incluye(LocalDate.of(2026, 1, 15)));
+        assertTrue(c.incluye(LocalDate.of(2026, 1, 10)));
+        assertTrue(c.incluye(LocalDate.of(2026, 1, 20)));
     }
 
     @Test
     void incluyeFechaFueraDelRangoDevuelveFalse() {
-        Cupo c = new Cupo(5, "2026-01-10", "2026-01-20");
+        Cupo c = new Cupo(5, LocalDate.of(2026, 1, 10), LocalDate.of(2026, 1, 20));
 
-        assertFalse(c.incluye("2026-01-09"));
-        assertFalse(c.incluye("2026-01-21"));
+        assertFalse(c.incluye(LocalDate.of(2026, 1, 9)));
+        assertFalse(c.incluye(LocalDate.of(2026, 1, 21)));
     }
 }

@@ -5,6 +5,7 @@ import ar.edu.unq.po2.integrador.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -21,8 +22,8 @@ abstract class FormatoReporteTest {
         when(fila.getPrecioPromedioCobrado()).thenReturn(18900.0);
 
         ReporteServiciosMasReservados reporte = mock(ReporteServiciosMasReservados.class);
-        when(reporte.getDesde()).thenReturn("2026-01-01");
-        when(reporte.getHasta()).thenReturn("2026-12-31");
+        when(reporte.getDesde()).thenReturn(LocalDate.of(2026, 1, 1));
+        when(reporte.getHasta()).thenReturn(LocalDate.of(2026, 12, 31));
         when(reporte.getFilas()).thenReturn(List.of(fila));
 
         String salida = formato().visitar(reporte);
